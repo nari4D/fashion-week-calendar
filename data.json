@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29",
+  "generated": "2026-12-06",
   "title": "世界のファッションウィークカレンダー",
   "pins": [
     {
@@ -56,7 +56,7 @@
       "k": "c6",
       "x": 317.73545454545456,
       "y": 131.99363636363626,
-      "s": "tbd",
+      "s": "amber",
       "lx": 311.73545454545456,
       "ly": 130.99363636363626,
       "a": "end",
@@ -213,14 +213,13 @@
     },
     {
       "key": "c6",
-      "kind": "estimate",
-      "name": "London Fashion Week (AW27, est.)",
+      "kind": "confirmed",
+      "name": "London Fashion Week (AW27)",
       "city": "London",
       "country": "UK",
-      "status": "tbd",
-      "est": "Est. 2027.2 (mid, dates not yet officially announced)",
-      "ref": "Ref: the SS27 edition (this entry) ran 2026.9.17〜21; the prior February edition (\"AW26\") ran 2026.2.19〜23 per the British Fashion Council's official schedule announcement",
-      "reason": "The SS27 edition has concluded (ended 2026.9.21). As of the 2026.11.29 re-check, both londonfashionweek.co.uk and britishfashioncouncil.co.uk/London-Fashion-Week still display only the closed SS27 (September 2026) dates — the homepage still states \"London Fashion Week takes place between Thursday 17th to Monday 21st September 2026\" — with no announcement of dates, schedule, or season name for the next (February 2027) edition. The official Press & Buyers Accreditation page (londonfashionweek.co.uk/accreditation) does not display season-specific deadlines or an open/closed status for a new cycle. Unofficial third-party sites mention provisional February 17–22 or 18–22, 2027 dates, but the British Fashion Council has not confirmed these. The estimate is based on the February 2026 timing (19–23 Feb).",
+      "status": "amber",
+      "dateJP": "2027.2.18〜2.22",
+      "acc": "The SS27 edition (2026.9.17〜21) has concluded. The British Fashion Council has now officially confirmed the next edition's dates: \"18th-22nd February 2027\" (britishfashioncouncil.co.uk/Global-Platforms/LFW-Designer-Applications), re-confirmed 2026.12.6. Main catwalk/presentation designer applications for this edition have now closed. The Press & Buyers Accreditation page (londonfashionweek.co.uk/accreditation-criteria) still shows only general eligibility criteria with no season-specific accreditation window or deadline posted yet for the February 2027 edition.",
       "link": "https://londonfashionweek.co.uk/",
       "ig": "https://www.instagram.com/londonfashionweek/",
       "sort": 20270218
