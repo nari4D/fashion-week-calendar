@@ -147,7 +147,7 @@
     {
       "key": "c0",
       "kind": "confirmed",
-      "name": "Copenhagen Fashion Week (AW27)",
+      "name": "Copenhagen Fashion Week AW27",
       "city": "Copenhagen",
       "country": "Denmark",
       "status": "open",
@@ -157,10 +157,24 @@
       "ig": "https://www.instagram.com/cphfw/",
       "sort": 20270201,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "confirmed",
         "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://copenhagenfashionweek.com/schedule",
+            "quote": "AW27 / 1 – 5 February 2027"
+          },
+          {
+            "url": "https://copenhagenfashionweek.com/application/show-presentation-schedule-information",
+            "quote": "1 – 5 February - AW27 Edition"
+          }
+        ]
+      },
+      "dates": {
+        "start": "2027-02-01",
+        "end": "2027-02-05"
       }
     },
     {
@@ -171,15 +185,37 @@
       "country": "Japan",
       "status": "amber",
       "dateJP": "2027.3.15〜20",
-      "acc": "The 2027 S/S edition (2026.8.31〜9.5, Shibuya Hikarie) has concluded. The next edition, Rakuten Fashion Week TOKYO 2027 A/W, is confirmed for 2027.3.15〜20 per the official site (\"2027AW MON. 03/15– SAT. 03/20/2027\"). The registration page (rakutenfashionweektokyo.com/en/register/) now states press/photographer/buyer registration for 2027 A/W will be accepted 2027.1.12〜2.12; as of 2026.11.29 this window has not opened yet. Re-confirmed 2026.11.29. Contact: press/photographer jfwpress@jfw.jp, buyer buyer@jfw.jp",
+      "acc": "Official register page says press, photographer and buyer registration for 2027 A/W will be accepted 2027.1.12 to 2027.2.12. These are date-only, so opening is start of day and closing is end of day in Tokyo (+09:00). It has not opened as of 2026.12.13.",
       "link": "https://rakutenfashionweektokyo.com/jp/",
       "ig": "https://www.instagram.com/rakutenfwt/",
       "sort": 20270315,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
-        "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "confirmed",
+        "accreditationResult": "upcoming",
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://rakutenfashionweektokyo.com/en/",
+            "quote": "Rakuten Fashion Week TOKYO 2027AW MON. 03/15– SAT. 03/20/2027"
+          }
+        ],
+        "accreditationCheckedAt": "2026-12-13T14:00:08.164Z",
+        "accreditationSources": [
+          {
+            "url": "https://rakutenfashionweektokyo.com/en/register/",
+            "quote": "Rakuten Fashion Week TOKYO 2027 A/W will be accepted from Tuesday, January 12, 2027, to Friday, February 12, 2027"
+          }
+        ]
+      },
+      "dates": {
+        "start": "2027-03-15",
+        "end": "2027-03-20"
+      },
+      "registration": {
+        "state": "upcoming",
+        "opensAt": "2027-01-12T00:00:00+09:00",
+        "closesAt": "2027-02-12T23:59:59+09:00"
       }
     },
     {
@@ -189,17 +225,23 @@
       "city": "Dubai",
       "country": "UAE",
       "status": "tbd",
-      "est": "Est. 2027.3 (dates not yet officially confirmed; the official site indicates designer applications are open for a March 2027 cycle, labeled \"AW27-28\")",
+      "est": "Next edition dates TBA",
       "ref": "Ref: the SS27 edition (this entry) ran 2026.10.22〜26 at Dubai Design District (d3)",
-      "reason": "The SS27 edition has concluded (ended 2026.10.26; closing night featured Tarun Tahiliani's show). Dubai Fashion Week runs twice yearly (SS/AW). The official site now shows designer applications open for a March 2027 cycle, labeled \"AW27-28\", but no confirmed show dates or press/photographer accreditation window have been officially announced; the previously-live registration portal (dfw.ohvu.ai) still only references the concluded SS27 edition. Re-confirmed 2026.11.29 (official site returned an error on repeated attempts during this check; no confirmed dates found via official or third-party sources). Contact press@arabfashioncouncil.com / buyers@arabfashioncouncil.com.",
+      "reason": "The organizer states that the next edition dates have not been announced.",
       "link": "https://dubaifashionweek.org/",
       "ig": "https://www.instagram.com/dubaifashionweek/",
-      "sort": 20270301,
+      "sort": 99999999,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "unannounced",
         "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://dubaifashionweek.org/",
+            "quote": "UPCOMING SEASON autumn/winter 2027 The upcoming dates to be announced soon."
+          }
+        ]
       }
     },
     {
@@ -216,54 +258,90 @@
       "ig": "https://www.instagram.com/seoulfashionweek_official/",
       "sort": 20270203,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
         "datesResult": "unreadable",
-        "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
-      }
+        "accreditationResult": "upcoming",
+        "accreditationCheckedAt": "2026-12-13T14:00:08.164Z",
+        "accreditationSources": [
+          {
+            "url": "https://www.seoulfashionweek.org/hmpg/fawk/regi/regiMain.do",
+            "quote": "SEOUL FASHION WEEK 2027 F/W BRAND 신청기간 2026-11-18~2026-11-26 참가신청 → PRESS 신청기간 2027-02-10~2027-02-21"
+          }
+        ]
+      },
+      "registration": {
+        "state": "upcoming",
+        "opensAt": "2027-02-10T00:00:00+09:00",
+        "closesAt": "2027-02-21T23:59:59+09:00"
+      },
+      "acc": "The official register page lists a PRESS application period of 2027.2.10 to 2027.2.21 under the 2027 F/W heading. As of 2026.12.13 it has not opened. Times use the Seoul (+09:00) convention: start of day for opening and end of day for closing. The pages give no show dates, so the dates section is unreadable."
     },
     {
       "key": "c5",
       "kind": "confirmed",
-      "name": "New York Fashion Week (Fall 2027)",
+      "name": "New York Fashion Week (February 2027)",
       "city": "New York",
       "country": "USA",
       "status": "amber",
-      "dateJP": "2027.2.9〜2.16",
+      "dateJP": "2027.2.9〜16",
       "acc": "CFDA's official news page (cfda.com/news/the-february-2027-official-nyfw-schedule-application-is-open/) confirms: \"NYFW will take place from Tuesday, February 9 through Tuesday, February 16, 2027.\" cfda.com/home/nyfw does not separately list the dates; the designer schedule-application deadline is 2026.12.1. Per CFDA's naming convention this season is termed \"Fall 2027\". NYFW runs no centralized press accreditation — nyfw.com/press/ states \"NYFW: The Shows will not be credentialing media (including photographers and videographers) this season,\" with credentials handled individually by each designer/show. Re-confirmed 2026.11.29. Contact fc@cfda.com.",
       "link": "https://nyfw.com/",
       "ig": "https://www.instagram.com/nyfw/",
       "sort": 20270209,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "confirmed",
         "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://cfda.com/news/the-february-2027-official-nyfw-schedule-application-is-open/",
+            "quote": "NYFW will take place from Tuesday, February 9 through Tuesday, February 16, 2027"
+          },
+          {
+            "url": "https://cfda.com/news/the-february-2027-official-nyfw-schedule-application-is-open/",
+            "quote": "Official New York Fashion Week Schedule for the February 2027 season"
+          }
+        ]
+      },
+      "dates": {
+        "start": "2027-02-09",
+        "end": "2027-02-16"
       }
     },
     {
       "key": "c6",
       "kind": "confirmed",
-      "name": "London Fashion Week (AW27)",
+      "name": "London Fashion Week February 2027",
       "city": "London",
       "country": "UK",
       "status": "amber",
-      "dateJP": "2027.2.18〜2.22",
+      "dateJP": "2027.2.18〜22",
       "acc": "The SS27 edition (2026.9.17〜21) has concluded. The British Fashion Council has now officially confirmed the next edition's dates: \"18th-22nd February 2027\" (britishfashioncouncil.co.uk/Global-Platforms/LFW-Designer-Applications), re-confirmed 2026.12.6. Main catwalk/presentation designer applications for this edition have now closed. The Press & Buyers Accreditation page (londonfashionweek.co.uk/accreditation-criteria) still shows only general eligibility criteria with no season-specific accreditation window or deadline posted yet for the February 2027 edition.",
       "link": "https://londonfashionweek.co.uk/",
       "ig": "https://www.instagram.com/londonfashionweek/",
       "sort": 20270218,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "confirmed",
         "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://www.britishfashioncouncil.co.uk/Global-Platforms/LFW-Designer-Applications",
+            "quote": "London Fashion Week – 18th-22nd February 2027"
+          }
+        ]
+      },
+      "dates": {
+        "start": "2027-02-18",
+        "end": "2027-02-22"
       }
     },
     {
       "key": "c7",
       "kind": "confirmed",
-      "name": "Milano Fashion Week (Women's, Autumn/Winter 2027/28)",
+      "name": "Milano Fashion Week Women's Autumn/Winter 2027/2028",
       "city": "Milan",
       "country": "Italy",
       "status": "amber",
@@ -273,67 +351,127 @@
       "ig": "https://www.instagram.com/cameramoda/",
       "sort": 20270223,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "confirmed",
         "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://www.cameramoda.it/en/milano-moda-donna/",
+            "quote": "NEXT EDITIONS Autumn/Winter 2027/2028 23rd February – 1st March 2027"
+          }
+        ]
+      },
+      "dates": {
+        "start": "2027-02-23",
+        "end": "2027-03-01"
       }
     },
     {
       "key": "c8",
       "kind": "confirmed",
-      "name": "Paris Fashion Week (FW27/28, Womenswear)",
+      "name": "Womenswear Fall/Winter 2027-2028",
       "city": "Paris",
       "country": "France",
       "status": "amber",
-      "dateJP": "2027.3.1〜3.9",
+      "dateJP": "2027.3.1〜9",
       "acc": "The SS27 Womenswear edition (2026.9.28〜10.6) has concluded. FHCM's official \"Upcoming seasons and previous editions\" page (fhcm.paris/en/upcoming-seasons-and-previous-editions) confirms the next (chronologically nearest) Women's ready-to-wear edition, officially named \"Womenswear Fall/Winter 2027-2028\", for 2027.3.1〜3.9 (re-confirmed 2026.11.29); the following \"Womenswear Spring/Summer 2028\" edition is listed for 2027.9.27〜10.5. No FW27/28-specific press accreditation window has been announced yet; the general accreditation portal (accreditation.fhcm.paris/en) is a generic, season-agnostic request form with no posted deadline, and it explicitly states FHCM does not provide invitations for events. Contact accreditation@fhcm.paris.",
       "link": "https://www.fhcm.paris/en/",
       "ig": "https://www.instagram.com/parisfashionweek/",
       "sort": 20270301,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "confirmed",
         "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://www.fhcm.paris/en/upcoming-seasons-and-previous-editions",
+            "quote": "Womenswear Fall/Winter 2027-2028 from Monday, March 1st to Tuesday, March 9th 2027"
+          }
+        ]
+      },
+      "dates": {
+        "start": "2027-03-01",
+        "end": "2027-03-09"
       }
     },
     {
       "key": "c9",
       "kind": "confirmed",
-      "name": "Taipei Fashion Week (AW27)",
+      "name": "Taipei Fashion Week AW27",
       "city": "Taipei",
       "country": "Taiwan",
       "status": "amber",
-      "dateJP": "2027.3.25〜3.28",
+      "dateJP": "2027.3.25〜28",
       "acc": "AW27 dates now confirmed on the official site (tpefw.com / tpefw.com/en): \"AW27 25-28 MARCH 2027\" at Kong Zong Cultural Base (C-LAB); corroborated by a 2026.11.27 PR Newswire release citing TPEFW stating AW27 is scheduled to return to Kong Zong Cultural Base in March 2027. Re-confirmed 2026.11.29. No press/photographer accreditation window has been announced yet; the official site and registration portal (tpefw-reg.tw) show no AW27 accreditation form or deadline posted.",
       "link": "https://tpefw.com/en",
       "ig": "https://www.instagram.com/tpe.fashionweek/",
       "sort": 20270325,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "confirmed",
         "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://tpefw.com/en",
+            "quote": "Taipei Fashion Week AW27 will take place from March 25–28, 2027"
+          }
+        ]
+      },
+      "dates": {
+        "start": "2027-03-25",
+        "end": "2027-03-28"
       }
     },
     {
       "key": "c10",
       "kind": "confirmed",
-      "name": "Berlin Fashion Week (AW27)",
+      "name": "Berlin Fashion Week AW27",
       "city": "Berlin",
       "country": "Germany",
       "status": "open",
       "dateJP": "2027.1.29〜2.1",
-      "acc": "AW27 dates (2027.1.29〜2.1) confirmed via the site header and official-schedule page banner. The accreditation page (fashionweek.berlin/en/calendar/bfw-accreditation.html) now shows the AW27 registration form with an accreditation deadline of 2027.1.21; the window is open. Submitting does not guarantee an invitation to any show. Re-confirmed 2026.12.13.",
+      "acc": "The official AW27 accreditation page offers a form for fashion industry professionals, including press representatives and photographers, with a deadline of 2027.1.21 that has not passed. closesAt uses end of day in Berlin (+01:00) because only a date was given. The opening time is not stated. Submitting does not guarantee show invitations.",
       "link": "https://fashionweek.berlin/en/",
       "ig": "https://www.instagram.com/berlinfashionwe/",
       "sort": 20270129,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
-        "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "confirmed",
+        "accreditationResult": "open",
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://fashionweek.berlin/en/",
+            "quote": "AW27 / January 29–February 1, 2027"
+          },
+          {
+            "url": "https://fashionweek.berlin/en/official-schedule/show-schedule-information.html",
+            "quote": "AW27 | 29 January – 1 February 2027"
+          }
+        ],
+        "accreditationCheckedAt": "2026-12-13T14:00:08.164Z",
+        "accreditationSources": [
+          {
+            "url": "https://fashionweek.berlin/en/calendar/bfw-accreditation.html",
+            "quote": "AW27 / January 29–February 1, 2027"
+          },
+          {
+            "url": "https://fashionweek.berlin/en/calendar/bfw-accreditation.html",
+            "quote": "Accreditation Deadline: January 21, 2027"
+          }
+        ]
+      },
+      "dates": {
+        "start": "2027-01-29",
+        "end": "2027-02-01"
+      },
+      "registration": {
+        "state": "open",
+        "opensAt": null,
+        "closesAt": "2027-01-21T23:59:59+01:00"
       }
     },
     {
@@ -350,10 +488,9 @@
       "ig": null,
       "sort": 20270320,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
         "datesResult": "unreadable",
-        "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "accreditationResult": "unreadable"
       }
     },
     {
@@ -370,10 +507,9 @@
       "ig": "https://www.instagram.com/shanghai_fashionweek/",
       "sort": 20270315,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
         "datesResult": "unreadable",
-        "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "accreditationResult": "unreadable"
       }
     },
     {
@@ -390,7 +526,7 @@
       "ig": null,
       "sort": 20261101,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
         "datesResult": "unreadable",
         "accreditationResult": "unreadable",
         "error": "Official information could not be refreshed."
@@ -398,23 +534,32 @@
     },
     {
       "key": "u3",
-      "kind": "estimate",
-      "name": "Shenzhen Original Design Fashion Week / Fashion Source (AW27, est.)",
+      "kind": "confirmed",
+      "name": "34th Fashion Source Shenzhen / AW27 Shenzhen Original Design Fashion Week",
       "city": "Shenzhen (Original)",
       "country": "China",
       "status": "tbd",
-      "est": "Est. 2027.4 (based on historical twice-yearly cadence; dates not yet officially announced)",
-      "ref": "Ref: the 33rd edition / SS27 (this entry) ran 2026.10.21〜23 at Shenzhen Convention & Exhibition Center (Futian)",
-      "reason": "The 33rd Fashion Source Shenzhen / Shenzhen Original Design Fashion Week SS27 (2026.10.21〜23) has concluded per its original schedule and is now described on the official site as having occurred (\"Shaped by Light\" theme). No 34th edition (AW27) name or dates have been officially announced as of the 2026.11.29 re-check; based on the event's twice-yearly cadence (SS26 ~Nov 2025, AW26 ~Apr 2026, SS27 Oct 2026), the next edition is estimated for around April 2027. No press/photographer accreditation procedure has ever been published — contact info@fashionsource.cn, tel. 0755-8254-2710.",
       "link": "https://www.fashionsource.cn/",
       "ig": null,
-      "sort": 20270401,
+      "sort": 20270414,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
-        "datesResult": "unreadable",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
+        "datesResult": "confirmed",
         "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
-      }
+        "datesCheckedAt": "2026-12-13T14:00:08.164Z",
+        "dateSources": [
+          {
+            "url": "https://www.fashionsource.cn/",
+            "quote": "2027年4月14-16日，第34届 Fashion Source时尚之源深圳展将于深圳会展中心（福田）盛大起航，同期AW27深圳原创时装周"
+          }
+        ]
+      },
+      "dates": {
+        "start": "2027-04-14",
+        "end": "2027-04-16"
+      },
+      "dateJP": "2027.4.14〜16",
+      "acc": "Press/photographer registration could not be established from the latest official pages."
     },
     {
       "key": "u4",
@@ -430,7 +575,7 @@
       "ig": "https://www.instagram.com/riyadhfashionweek/",
       "sort": 20271015,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
         "datesResult": "unreadable",
         "accreditationResult": "unreadable",
         "error": "Official information could not be refreshed."
@@ -450,17 +595,16 @@
       "ig": "https://www.instagram.com/shibuyafashionweek/",
       "sort": 20270313,
       "check": {
-        "attemptedAt": "2026-12-13T13:50:42.167Z",
+        "attemptedAt": "2026-12-13T14:00:08.164Z",
         "datesResult": "unreadable",
-        "accreditationResult": "unreadable",
-        "error": "Official information could not be refreshed."
+        "accreditationResult": "unreadable"
       }
     }
   ],
   "update": {
-    "attemptedAt": "2026-12-13T13:50:42.167Z",
+    "attemptedAt": "2026-12-13T14:00:08.164Z",
     "mode": "full",
     "total": 16,
-    "complete": 0
+    "complete": 2
   }
 }
