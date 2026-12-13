@@ -1,9 +1,9 @@
-/* World Fashion Week Calendar — embeddable render script.
+/* World Fashion Week Calendar: embeddable render script.
    Drop <div id="fw-calendar"></div> into a page (e.g. Shopify) and load this JS.
-   It reads data.json and map.png from the same origin (BASE). */
+   Assets may be pinned to a commit; live data has a separate URL. */
 (function () {
   var BASE = (typeof window.FW_CAL_BASE === 'string') ? window.FW_CAL_BASE : 'https://cdn.jsdelivr.net/gh/nari4D/fashion-week-calendar@main';
-  var DATA_URL = BASE + '/data.json';
+  var DATA_URL = (typeof window.FW_CAL_DATA_URL === 'string') ? window.FW_CAL_DATA_URL : 'https://raw.githubusercontent.com/nari4D/fashion-week-calendar/main/data.json';
   var MAP_URL  = BASE + '/map.png';
   var STLABEL = { open: 'Accreditation open', amber: 'Accreditation not yet open', tbd: 'Next dates TBA', closed: 'Accreditation closed' };
 
@@ -26,6 +26,15 @@
   #fw-calendar .fw-pin,#fw-calendar .fw-hit,#fw-calendar .fw-lbl{cursor:pointer;}
   #fw-calendar .fw-pin:hover .fw-dot{stroke:var(--blue);}#fw-calendar .fw-pin:hover .fw-lbl{fill:var(--blue);}
   #fw-calendar .fw-pin.active .fw-dot{stroke:var(--blue);stroke-width:3;}
+  #fw-calendar .fw-pin:active .fw-dot{stroke:var(--blue);stroke-width:4;}
+  #fw-calendar .fw-pin:focus-visible .fw-dot{stroke:var(--blue);stroke-width:4;}
+  #fw-calendar .fw-item:hover{border-color:var(--blue);box-shadow:0 2px 6px rgba(47,111,237,.18);}
+  #fw-calendar .fw-item:active{transform:translateY(1px);background:#eef4ff;}
+  #fw-calendar .fw-item:focus-visible,#fw-calendar a:focus-visible{outline:3px solid var(--blue);outline-offset:3px;}
+  #fw-calendar a:active{color:#1645a0;background:#eef4ff;}
+  #fw-calendar .fw-check{font-size:12px;color:var(--sub);margin-top:8px;}
+  #fw-calendar .fw-summary{color:#aeb8c8;}
+  #fw-calendar .fw-warning{color:#854d0e;background:#fff6df;border-radius:6px;padding:4px 7px;}
   #fw-calendar .fw-legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--sub);margin:10px 0 14px;}
   #fw-calendar .fw-legend span{display:inline-flex;align-items:center;gap:6px;}
   #fw-calendar .fw-dl{width:11px;height:11px;border-radius:50%;display:inline-block;}
@@ -75,16 +84,28 @@
   `;
 
   function h(tag, cls, html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
-  function ig(url){ return url ? '<a class="fw-ig" href="'+url+'" target="_blank" rel="noopener">📷 Instagram</a>' : ''; }
+  function esc(value){ return String(value == null ? '' : value).replace(/\u2014/g,', ').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function safeUrl(value){ try{var u=new URL(value);return /^https?:$/.test(u.protocol)?u.href:'#';}catch(e){return '#';} }
+  function ig(url){ return url ? '<a class="fw-ig" href="'+esc(safeUrl(url))+'" target="_blank" rel="noopener">📷 Instagram</a>' : ''; }
+  function state(e){
+    var check=e.check||{}, reg=e.registration||{}, checked=Date.parse(check.accreditationCheckedAt), now=Date.now();
+    if(e.kind==='estimate') return {s:'tbd',label:'Estimate'};
+    if(check.accreditationResult==='unreadable'||!Number.isFinite(checked)||checked>now||now-checked>48*3600000) return {s:'tbd',label:'Registration needs recheck'};
+    if(reg.closesAt&&Date.parse(reg.closesAt)<now) return {s:'closed',label:STLABEL.closed};
+    if(reg.opensAt&&Date.parse(reg.opensAt)>now) return {s:'amber',label:STLABEL.amber};
+    if(reg.state==='individual') return {s:'amber',label:'Contact each show'};
+    if(reg.state==='not_announced') return {s:'amber',label:'Registration dates TBA'};
+    return {s:e.status,label:STLABEL[e.status]||'Registration needs recheck'};
+  }
 
   function boot(){
     var root=document.getElementById('fw-calendar'); if(!root) return;
     var style=document.createElement('style'); style.textContent=CSS; document.head.appendChild(style);
     root.innerHTML='<div class="fw-mapbox"><div class="fw-mapwrap"><img class="fw-mapimg" alt="World fashion week map" src="'+MAP_URL+'"><svg class="fw-ov" viewBox="185 0 815 548"></svg></div></div>'
       +'<div class="fw-hint" style="margin:12px 0">▲ Click a city pin on the map</div>'
-      +'<div id="fw-tl"></div>';
+      +'<div class="fw-check fw-summary" aria-live="polite"></div><div id="fw-tl"></div>';
 
-    fetch(DATA_URL,{cache:'no-cache'}).then(function(r){return r.json();}).then(function(data){ render(root,data); })
+    fetch(DATA_URL,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(data){if(!Array.isArray(data.events)||!Array.isArray(data.pins))throw new Error('Invalid data');render(root,data);})
       .catch(function(){ document.getElementById('fw-tl').innerHTML='<div class="fw-hint" style="padding:12px">Could not load data. Please reload in a little while.</div>'; });
   }
 
@@ -92,10 +113,12 @@
     var NS='http://www.w3.org/2000/svg';
     var byKey={}; data.events.forEach(function(e){ byKey[e.key]=e; });
     var ov=root.querySelector('.fw-ov');
+    var summary=root.querySelector('.fw-summary');
+    summary.textContent='Last update attempt: '+(data.generated||'unknown')+'. Each event shows when official information was checked.';
 
     function select(k){
-      root.querySelectorAll('.fw-pin').forEach(function(x){x.classList.remove('active');});
-      var pin=root.querySelector('.fw-pin[data-k="'+k+'"]'); if(pin)pin.classList.add('active');
+      root.querySelectorAll('.fw-pin').forEach(function(x){x.classList.remove('active');x.setAttribute('aria-pressed','false');});
+      var pin=root.querySelector('.fw-pin[data-k="'+k+'"]'); if(pin){pin.classList.add('active');pin.setAttribute('aria-pressed','true');}
       var tl=document.getElementById('fw-tl'); var li=document.getElementById('fw-tl-'+k);
       if(tl&&li){
         var top=li.getBoundingClientRect().top - tl.getBoundingClientRect().top + tl.scrollTop;
@@ -106,12 +129,15 @@
 
     // pins overlay
     data.pins.forEach(function(p){
+      var shown=state(byKey[p.k]||{});
       var g=document.createElementNS(NS,'g'); g.setAttribute('class','fw-pin'); g.setAttribute('data-k',p.k);
+      g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',p.c+': '+shown.label);g.setAttribute('aria-pressed','false');
       g.addEventListener('click',function(){select(p.k);});
+      g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(p.k);}});
       function c(a){var n=document.createElementNS(NS,'circle');for(var k in a)n.setAttribute(k,a[k]);return n;}
       g.appendChild(c({class:'fw-hit',cx:p.x,cy:p.y,r:14,fill:'transparent'}));
-      if(p.s==='open'||p.s==='amber') g.appendChild(c({class:'fw-ring '+p.s,cx:p.x,cy:p.y,r:10}));
-      g.appendChild(c({class:'fw-dot '+p.s,cx:p.x,cy:p.y,r:6.5}));
+      if(shown.s==='open'||shown.s==='amber') g.appendChild(c({class:'fw-ring '+shown.s,cx:p.x,cy:p.y,r:10}));
+      g.appendChild(c({class:'fw-dot '+shown.s,cx:p.x,cy:p.y,r:6.5}));
       var t=document.createElementNS(NS,'text'); t.setAttribute('class','fw-lbl'); t.setAttribute('x',p.lx); t.setAttribute('y',p.ly); t.setAttribute('text-anchor',p.a); t.textContent=p.c;
       g.appendChild(t); ov.appendChild(g);
     });
@@ -119,18 +145,27 @@
     // timeline
     var tl=document.getElementById('fw-tl');
     data.events.slice().sort(function(a,b){return a.sort-b.sort;}).forEach(function(e){
+      var shown=state(e), check=e.check||{};
       var div=h('div','fw-item'+(e.kind==='estimate'?' est':'')); div.id='fw-tl-'+e.key;
-      var links='<div class="fw-lk"><a href="'+e.link+'" target="_blank" rel="noopener">🔗 Official site</a>'+ig(e.ig)+'</div>';
+      div.setAttribute('tabindex','0');div.setAttribute('role','group');div.setAttribute('aria-label',e.name);
+      var links='<div class="fw-lk"><a href="'+esc(safeUrl(e.link))+'" target="_blank" rel="noopener">🔗 Official site</a>'+ig(e.ig)+'</div>';
       if(e.kind==='estimate'){
-        div.innerHTML='<div class="fw-top"><span class="fw-d">'+e.est+'</span><span class="fw-bd tbd">Estimate</span></div>'
-          +'<div class="fw-nm">'+e.name+'</div><div class="fw-ct">'+e.city+' · '+e.country+'</div>'
-          +'<div class="fw-ac">📎 '+e.ref+'</div><div class="fw-ac" style="color:var(--sub)">Status: '+e.reason+'</div>'+links;
+        div.innerHTML='<div class="fw-top"><span class="fw-d">'+esc(e.est)+'</span><span class="fw-bd tbd">Estimate</span></div>'
+          +'<div class="fw-nm">'+esc(e.name)+'</div><div class="fw-ct">'+esc(e.city)+' · '+esc(e.country)+'</div>'
+          +'<div class="fw-ac">📎 '+esc(e.ref)+'</div><div class="fw-ac" style="color:var(--sub)">Status: '+esc(e.reason)+'</div>'+links;
       } else {
-        div.innerHTML='<div class="fw-top"><span class="fw-d">'+e.dateJP+'</span><span class="fw-bd '+e.status+'">'+STLABEL[e.status]+'</span></div>'
-          +'<div class="fw-nm">'+e.name+'</div><div class="fw-ct">'+e.city+' · '+e.country+'</div>'
-          +'<div class="fw-ac">📷 '+e.acc+'</div>'+links;
+        div.innerHTML='<div class="fw-top"><span class="fw-d">'+esc(e.dateJP)+'</span><span class="fw-bd '+shown.s+'">'+esc(shown.label)+'</span></div>'
+          +'<div class="fw-nm">'+esc(e.name)+'</div><div class="fw-ct">'+esc(e.city)+' · '+esc(e.country)+'</div>'
+          +'<div class="fw-ac">📷 '+esc(e.acc)+'</div>'+links;
       }
-      div.addEventListener('click',function(ev){ if(ev.target.tagName!=='A') select(e.key); });
+      var checked=h('div','fw-check');
+      checked.textContent='Official dates checked: '+(check.datesCheckedAt?check.datesCheckedAt.slice(0,10):'not recorded')+' / Registration checked: '+(check.accreditationCheckedAt?check.accreditationCheckedAt.slice(0,10):'not recorded');
+      div.appendChild(checked);
+      var staleDates=!check.datesCheckedAt||check.datesResult==='unreadable'||Date.now()-Date.parse(check.datesCheckedAt)>9*86400000;
+      if(staleDates||shown.label==='Registration needs recheck'||check.accreditationResult==='unreadable') div.appendChild(h('div','fw-check fw-warning','Latest official information could not be established. Previous details are retained.'));
+      var seen={};(check.dateSources||[]).concat(check.accreditationSources||[]).forEach(function(source){if(seen[source.url])return;seen[source.url]=true;var link=h('a','fw-check');link.href=safeUrl(source.url);link.textContent='Official source';link.target='_blank';link.rel='noopener';div.appendChild(link);div.appendChild(document.createTextNode(' '));});
+      div.addEventListener('click',function(ev){ if(!ev.target.closest('a')) select(e.key); });
+      div.addEventListener('keydown',function(ev){if(ev.target===div&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(e.key);}});
       tl.appendChild(div);
     });
   }

@@ -1,0 +1,14 @@
+{
+  "name": "oinari-fashion-week-calendar",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "update": "node scripts/update.mjs",
+    "check:publication": "node scripts/check-publication.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "dependencies": { "linkedom": "0.18.12" },
+  "devDependencies": { "jsdom": "26.1.0", "yaml": "2.8.2" }
+}

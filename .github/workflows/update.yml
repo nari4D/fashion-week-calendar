@@ -1,47 +1,64 @@
-name: Weekly data update
-
+name: Daily official calendar update
 on:
   schedule:
-    - cron: '0 21 * * 6'   # 毎週土 21:00 UTC = 日 06:00 JST（日本の日曜朝）
-  workflow_dispatch: {}      # 手動実行も可（テスト用）
-
+    - cron: '17 22 * * *' # Daily 07:17 JST. Sundays also inspect schedule/news links.
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Official information to check
+        type: choice
+        options: [registration, full]
+        default: full
 permissions:
-  contents: write            # data.json をコミットするため
-
+  contents: write
+  issues: write
+concurrency:
+  group: calendar-data-update
+  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
-
-      - name: Update data.json with Claude Code (Max/Pro subscription)
+        run: npm install -g @anthropic-ai/claude-code@2.1.346
+      - name: Fetch official sources and extract each event separately
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: |
-          claude -p "$(cat update-prompt.md)" \
-            --allowedTools "WebSearch,WebFetch,Read,Edit,Write" \
-            --max-turns 60
-
-      - name: Validate data.json
-        run: |
-          node -e "const d=require('./data.json'); if(!Array.isArray(d.events)||d.events.length<10||!Array.isArray(d.pins)||d.pins.length<10){throw new Error('data.json invalid: events='+((d.events||[]).length)+' pins='+((d.pins||[]).length));} console.log('valid: events',d.events.length,'pins',d.pins.length);"
-
-      - name: Commit if changed
+          UPDATE_MODE: ${{ inputs.mode }}
+        run: npm run update
+      - name: Commit validated data
         run: |
           if [ -n "$(git status --porcelain data.json)" ]; then
             git config user.name "fw-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data.json
-            git commit -m "chore: weekly data update ($(date -u +%Y-%m-%d))"
+            git commit -m "chore: update official calendar data ($(date -u +%Y-%m-%d))"
             git push
-          else
-            echo "変更なし（コミットしません）"
           fi
+      - name: Check that Shopify uses current data
+        run: npm run check:publication
+      - name: Fail the run if any official check is incomplete
+        if: success()
+        run: node -e "const r=require('./run-artifacts/report.json'); if(r.results.some(e=>!e.complete))process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-source-records
+          path: run-artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/github-script@v7
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        with:
+          script: |
+            await require('./scripts/notify.cjs')({github,context,core});
