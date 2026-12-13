@@ -110,27 +110,35 @@ async function render(data){
   const dom=new JSDOM('<div id="fw-calendar"></div>',{runScripts:'outside-only',url:'https://preview.example/'});
   let requested;
   dom.window.fetch=async target=>{requested=target;return{ok:true,json:async()=>data};};
+  dom.window.Date.now=()=>Date.parse(now);
   dom.window.HTMLElement.prototype.scrollTo=function(options){this.scrollTop=options.top;};
   dom.window.eval(js);
   await new Promise(resolve=>setTimeout(resolve,20));
   return {dom,doc:dom.window.document,requested};
 }
 test('renderer reads live data separately from pinned assets and preserves pins, links, cards and keyboard selection',async()=>{
-  const {dom,doc,requested}=await render(original);
+  const legacy=structuredClone(original);legacy.events.forEach(e=>{delete e.check;delete e.registration;});
+  const {dom,doc,requested}=await render(legacy);
   try{
     assert.equal(requested,LIVE_DATA_URL);assert.equal(doc.querySelectorAll('.fw-item').length,16);assert.equal(doc.querySelectorAll('.fw-pin').length,14);
     const pin=doc.querySelector('.fw-pin[data-k="c2"]');pin.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
     assert.equal(pin.getAttribute('aria-pressed'),'true');assert.ok(doc.querySelector('#fw-tl-c2').classList.contains('hl'));
     assert.equal(doc.querySelector('#fw-tl-c2 .fw-lk a').href,original.events.find(e=>e.key==='c2').link);
-    assert.match(doc.querySelector('#fw-tl-c2 .fw-bd').textContent,/needs recheck/);
-    assert.ok(doc.querySelector('.fw-warning'));assert.ok(!doc.querySelector('script'));
+    assert.match(doc.querySelector('#fw-tl-c2 .fw-bd').textContent,/needs recheck/i);
+    assert.match(doc.querySelector('#fw-tl-c2 .fw-ac').textContent,/unverified/);assert.ok(!doc.querySelector('script'));
   }finally{dom.window.close();}
 });
 test('unsafe extracted strings render as text and stale registration cannot be displayed as open',async()=>{
   const data=structuredClone(original), event=data.events.find(e=>e.key==='c2');
   event.name='<img src=x onerror=alert(1)>';event.status='open';event.check={accreditationCheckedAt:'2000-01-01T00:00:00Z',accreditationResult:'open'};
   const {dom,doc}=await render(data);
-  try{assert.equal(doc.querySelector('#fw-tl-c2 img'),null);assert.equal(doc.querySelector('#fw-tl-c2 .fw-nm').textContent,event.name);assert.match(doc.querySelector('#fw-tl-c2 .fw-bd').textContent,/needs recheck/);}finally{dom.window.close();}
+  try{assert.equal(doc.querySelector('#fw-tl-c2 img'),null);assert.equal(doc.querySelector('#fw-tl-c2 .fw-nm').textContent,event.name);assert.match(doc.querySelector('#fw-tl-c2 .fw-bd').textContent,/needs recheck/i);}finally{dom.window.close();}
+});
+test('compact cards show short registration facts instead of internal investigation notes',async()=>{
+  const data=structuredClone(original),tokyo=data.events.find(e=>e.key==='c2');
+  tokyo.acc='Very long internal investigation '.repeat(50);tokyo.check={datesCheckedAt:now,accreditationCheckedAt:now,accreditationResult:'upcoming'};tokyo.registration={state:'upcoming',opensAt:'2027-01-12T00:00:00+09:00',closesAt:'2027-02-12T23:59:59+09:00'};
+  const {dom,doc}=await render(data);
+  try{assert.equal(doc.querySelector('#fw-tl-c2 .fw-ac').textContent,'Press registration: 2027.1.12〜2027.2.12.');assert.ok(!doc.querySelector('#fw-tl-c2').textContent.includes('internal investigation'));assert.ok(doc.querySelector('#fw-tl-u2 .fw-ac').textContent.length<100);}finally{dom.window.close();}
 });
 test('monitor detects fixed old embed and stale attempts; accepts current renderer and data',async()=>{
   const data={...original,update:{attemptedAt:now},events:original.events.map(e=>({...e,check:{attemptedAt:now,datesResult:'confirmed',accreditationResult:'open',datesCheckedAt:now,accreditationCheckedAt:now}}))};

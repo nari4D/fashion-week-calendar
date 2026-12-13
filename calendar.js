@@ -72,15 +72,26 @@
     #fw-calendar .fw-hit{r:26px;}
     #fw-calendar .fw-hint{font-size:12.5px;}
     #fw-calendar .fw-sec{font-size:17px;margin:16px 0 10px;}
-    #fw-calendar #fw-tl{max-height:72vh;padding:2px 8px;border-radius:12px;}
-    #fw-calendar .fw-item{padding:12px 13px;margin:8px 0;}
+    #fw-calendar #fw-tl{max-height:40vh;padding:2px 8px;border-radius:12px;}
+    #fw-calendar .fw-item{padding:8px 10px;margin:6px 0;}
     #fw-calendar .fw-top{gap:6px;}
     #fw-calendar .fw-d{font-size:15px;}#fw-calendar .fw-item.est .fw-d{font-size:14px;}
     #fw-calendar .fw-nm{font-size:15px;}
     #fw-calendar .fw-ac{font-size:13px;}
     #fw-calendar .fw-bd{font-size:11px;padding:3px 9px;}
-    #fw-calendar .fw-lk{gap:10px 16px;}
+    #fw-calendar .fw-lk{gap:3px 8px;}
   }
+  #fw-calendar .fw-item{padding:9px 12px;margin:7px 0;line-height:1.3;}
+  #fw-calendar .fw-top{gap:6px;flex-wrap:nowrap;}
+  #fw-calendar .fw-top .fw-d{font-size:15px;white-space:nowrap;}
+  #fw-calendar .fw-nm{line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+  #fw-calendar .fw-ct{line-height:1.25;margin:2px 0 4px;}
+  #fw-calendar .fw-ac{line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+  #fw-calendar .fw-lk{font-size:12px;line-height:1.3;gap:4px 10px;margin-top:5px;}
+  #fw-calendar .fw-check{font-size:11px;line-height:1.25;margin-top:4px;}
+  #fw-calendar .fw-item>.fw-check{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #fw-calendar .fw-bd{font-size:11px;padding:2px 7px;}
+  @media(max-width:600px){#fw-calendar .fw-item{padding:8px 10px;margin:6px 0;}#fw-calendar .fw-lk{gap:3px 8px;}}
   `;
 
   function h(tag, cls, html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
@@ -96,6 +107,25 @@
     if(reg.state==='individual') return {s:'amber',label:'Contact each show'};
     if(reg.state==='not_announced') return {s:'amber',label:'Registration dates TBA'};
     return {s:e.status,label:STLABEL[e.status]||'Registration needs recheck'};
+  }
+  function compactBadge(shown){
+    var labels={'Accreditation open':'Open','Accreditation not yet open':'Not yet open','Accreditation closed':'Closed','Registration needs recheck':'Needs recheck','Registration dates TBA':'Dates TBA','Contact each show':'By show'};
+    return labels[shown.label]||shown.label;
+  }
+  function shortDate(value){return value?value.slice(0,10).split('-').map(Number).join('.'):'';}
+  function brief(e){
+    var check=e.check||{}, reg=e.registration||{};
+    var checkedAt=Date.parse(check.accreditationCheckedAt), current=Date.now();
+    var registration='Press registration is unverified.';
+    if(check.accreditationResult!=='unreadable'&&Number.isFinite(checkedAt)&&checkedAt<=current&&current-checkedAt<=48*3600000){
+      if(reg.state==='upcoming') registration='Press registration: '+shortDate(reg.opensAt)+(reg.closesAt?'〜'+shortDate(reg.closesAt):' onwards')+'.';
+      else if(reg.state==='open') registration=reg.closesAt?'Press registration closes '+shortDate(reg.closesAt)+'.':'Press registration is open.';
+      else if(reg.state==='closed') registration='Press registration is closed.';
+      else if(reg.state==='individual') registration='Request press access from each show.';
+      else if(reg.state==='not_announced') registration='Press registration dates have not been announced.';
+    }
+    if(e.kind==='estimate') return check.error?'Next dates unverified. Official site unavailable.':check.datesResult==='unannounced'?'The organizer has not announced the next dates.':'Next dates are unverified. '+registration;
+    return registration;
   }
 
   function boot(){
@@ -114,7 +144,7 @@
     var byKey={}; data.events.forEach(function(e){ byKey[e.key]=e; });
     var ov=root.querySelector('.fw-ov');
     var summary=root.querySelector('.fw-summary');
-    summary.textContent='Last update attempt: '+(data.generated||'unknown')+'. Each event shows when official information was checked.';
+    summary.textContent='Last update attempt: '+(data.generated||'unknown');
 
     function select(k){
       root.querySelectorAll('.fw-pin').forEach(function(x){x.classList.remove('active');x.setAttribute('aria-pressed','false');});
@@ -148,22 +178,17 @@
       var shown=state(e), check=e.check||{};
       var div=h('div','fw-item'+(e.kind==='estimate'?' est':'')); div.id='fw-tl-'+e.key;
       div.setAttribute('tabindex','0');div.setAttribute('role','group');div.setAttribute('aria-label',e.name);
-      var links='<div class="fw-lk"><a href="'+esc(safeUrl(e.link))+'" target="_blank" rel="noopener">🔗 Official site</a>'+ig(e.ig)+'</div>';
-      if(e.kind==='estimate'){
-        div.innerHTML='<div class="fw-top"><span class="fw-d">'+esc(e.est)+'</span><span class="fw-bd tbd">Estimate</span></div>'
-          +'<div class="fw-nm">'+esc(e.name)+'</div><div class="fw-ct">'+esc(e.city)+' · '+esc(e.country)+'</div>'
-          +'<div class="fw-ac">📎 '+esc(e.ref)+'</div><div class="fw-ac" style="color:var(--sub)">Status: '+esc(e.reason)+'</div>'+links;
-      } else {
-        div.innerHTML='<div class="fw-top"><span class="fw-d">'+esc(e.dateJP)+'</span><span class="fw-bd '+shown.s+'">'+esc(shown.label)+'</span></div>'
-          +'<div class="fw-nm">'+esc(e.name)+'</div><div class="fw-ct">'+esc(e.city)+' · '+esc(e.country)+'</div>'
-          +'<div class="fw-ac">📷 '+esc(e.acc)+'</div>'+links;
-      }
+      div.innerHTML='<div class="fw-top"><span class="fw-d">'+esc(e.kind==='estimate'?'Next dates TBA':e.dateJP)+'</span><span class="fw-bd '+shown.s+'" title="'+esc(shown.label)+'">'+esc(compactBadge(shown))+'</span></div>'
+        +'<div class="fw-nm" title="'+esc(e.name)+'">'+esc(e.name)+'</div><div class="fw-ct">'+esc(e.city)+' · '+esc(e.country)+'</div>'
+        +'<div class="fw-ac">'+esc(brief(e))+'</div>'
+        +'<div class="fw-lk"><a href="'+esc(safeUrl(e.link))+'" target="_blank" rel="noopener">Official site</a>'+ig(e.ig)+'</div>';
       var checked=h('div','fw-check');
-      checked.textContent='Official dates checked: '+(check.datesCheckedAt?check.datesCheckedAt.slice(0,10):'not recorded')+' / Registration checked: '+(check.accreditationCheckedAt?check.accreditationCheckedAt.slice(0,10):'not recorded');
+      var datesChecked=check.datesCheckedAt, registrationChecked=check.accreditationCheckedAt;
+      checked.textContent=datesChecked&&registrationChecked&&datesChecked.slice(0,10)===registrationChecked.slice(0,10)?'Dates & registration checked: '+shortDate(datesChecked):datesChecked?'Dates checked: '+shortDate(datesChecked):registrationChecked?'Registration checked: '+shortDate(registrationChecked):'Official check unavailable';
+      checked.title='Dates checked: '+(datesChecked||'unavailable')+'; Registration checked: '+(registrationChecked||'unavailable');
       div.appendChild(checked);
-      var staleDates=!check.datesCheckedAt||check.datesResult==='unreadable'||Date.now()-Date.parse(check.datesCheckedAt)>9*86400000;
-      if(staleDates||shown.label==='Registration needs recheck'||check.accreditationResult==='unreadable') div.appendChild(h('div','fw-check fw-warning','Latest official information could not be established. Previous details are retained.'));
-      var seen={};(check.dateSources||[]).concat(check.accreditationSources||[]).forEach(function(source){if(seen[source.url])return;seen[source.url]=true;var link=h('a','fw-check');link.href=safeUrl(source.url);link.textContent='Official source';link.target='_blank';link.rel='noopener';div.appendChild(link);div.appendChild(document.createTextNode(' '));});
+      var links=div.querySelector('.fw-lk'), seen={};seen[e.link]=true;
+      [{sources:check.dateSources,label:'Dates'},{sources:check.accreditationSources,label:'Registration'}].forEach(function(group){var source=(group.sources||[]).find(function(s){return !seen[s.url];});if(!source)return;seen[source.url]=true;var link=h('a');link.href=safeUrl(source.url);link.textContent=group.label;link.target='_blank';link.rel='noopener';links.appendChild(link);});
       div.addEventListener('click',function(ev){ if(!ev.target.closest('a')) select(e.key); });
       div.addEventListener('keydown',function(ev){if(ev.target===div&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(e.key);}});
       tl.appendChild(div);
