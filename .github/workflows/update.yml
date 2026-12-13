@@ -1,5 +1,12 @@
 name: Daily official calendar update
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update.yml'
+      - 'scripts/**'
+      - 'sources.json'
+      - 'update-prompt.md'
   schedule:
     - cron: '17 22 * * *' # Daily 07:17 JST. Sundays also inspect schedule/news links.
   workflow_dispatch:

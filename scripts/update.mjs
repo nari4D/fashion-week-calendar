@@ -60,7 +60,7 @@ export async function updateData(before, config, { now, mode, instructions, coll
 async function main() {
   const now = new Date().toISOString();
   const japanDay = new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Asia/Tokyo'}).format(new Date(now));
-  const mode = process.env.UPDATE_MODE || (japanDay === 'Sun' ? 'full' : 'registration');
+  const mode = process.env.UPDATE_MODE || (process.env.GITHUB_EVENT_NAME === 'push' || japanDay === 'Sun' ? 'full' : 'registration');
   const before = JSON.parse(await readFile('data.json','utf8'));
   const config = JSON.parse(await readFile('sources.json','utf8'));
   const instructions = await readFile('update-prompt.md','utf8');
