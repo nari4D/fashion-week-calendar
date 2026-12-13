@@ -4,7 +4,7 @@ import { parseHTML } from 'linkedom';
 
 export const LIVE_DATA_URL = 'https://raw.githubusercontent.com/nari4D/fashion-week-calendar/main/data.json';
 export async function checkPublication(expected, { fetcher = fetch, now = new Date().toISOString(), pageUrl = 'https://oinari.fashion/pages/fashion-week-calendar' } = {}) {
-  const problems = [];
+  const problems = [], warnings = [];
   async function get(url) {
     const response = await fetcher(url,{cache:'no-cache',signal:AbortSignal.timeout(20000)});
     if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
@@ -28,13 +28,14 @@ export async function checkPublication(expected, { fetcher = fetch, now = new Da
     if (JSON.stringify(served) !== JSON.stringify(expected)) problems.push('Served data differs from the latest repository data');
     const last = Date.parse(served.update?.attemptedAt);
     if (!Number.isFinite(last)||last>Date.parse(now)||Date.parse(now)-last>36*3600000) problems.push('No recorded update attempt in the past 36 hours');
+    if (served.update?.problems?.length) problems.push(...served.update.problems);
     for (const event of served.events||[]) {
       const check = event.check||{};
       const datesChecked = Date.parse(check.datesCheckedAt), registrationChecked = Date.parse(check.accreditationCheckedAt), instant = Date.parse(now);
-      if (!['confirmed','unannounced'].includes(check.datesResult)||!['open','upcoming','closed','not_announced','individual'].includes(check.accreditationResult)||!Number.isFinite(datesChecked)||!Number.isFinite(registrationChecked)||datesChecked>instant||registrationChecked>instant||instant-datesChecked>9*86400000||instant-registrationChecked>48*3600000) problems.push(`${event.city}: latest official information needs review`);
+      if (!['confirmed','unannounced'].includes(check.datesResult)||!['open','upcoming','closed','not_announced','individual'].includes(check.accreditationResult)||!Number.isFinite(datesChecked)||!Number.isFinite(registrationChecked)||datesChecked>instant||registrationChecked>instant||instant-datesChecked>9*86400000||instant-registrationChecked>48*3600000) warnings.push(`${event.city}: latest official information needs review`);
     }
   } catch (error) { problems.push(error.message); }
-  return {checkedAt:now,ok:problems.length===0,problems};
+  return {checkedAt:now,ok:problems.length===0,problems,warnings};
 }
 async function main(){
   const expected=JSON.parse(await readFile('data.json','utf8'));
@@ -42,6 +43,7 @@ async function main(){
   await mkdir('run-artifacts',{recursive:true});
   await writeFile('run-artifacts/publication.json',JSON.stringify(report,null,2)+'\n');
   console.log(report.ok?'Live publication matches current data':report.problems.join('\n'));
+  if(report.warnings.length)console.log('Official information still unavailable:\n'+report.warnings.join('\n'));
   if(!report.ok)process.exitCode=1;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(error=>{console.error(error.message);process.exitCode=1;});

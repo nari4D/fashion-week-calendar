@@ -33,15 +33,21 @@ export function extractWithClaude(prompt, { spawnProcess = spawn } = {}) {
 
 export async function updateData(before, config, { now, mode, instructions, collect = collectSources, extract = extractWithClaude, artifact = async () => {} }) {
   if (!['full','registration'].includes(mode)) throw new Error('Unknown update mode');
-  const after = structuredClone(before), results = [];
+  const after = structuredClone(before), results = [], problems = [];
+  let readableEvents = 0;
   for (let i = 0; i < before.events.length; i++) {
     const event = before.events[i];
-    let pages = [];
+    let pages = [], stage = 'configuration';
     try {
       if (!config[event.key]?.length) throw new Error('Official source configuration missing');
+      stage = 'sources';
       pages = await collect(config[event.key],mode);
+      stage = 'recording';
       await artifact(`${event.key}-sources.json`,pages);
+      stage = 'sources';
       if (!pages.some(p => p.ok)) throw new Error('No readable official page');
+      readableEvents++;
+      stage = 'extraction';
       const result = checkExtraction(await extract(makePrompt(event,pages,now,mode,instructions)),pages);
       after.events[i] = applyExtraction(event,result,now);
       await artifact(`${event.key}-extraction.json`,result);
@@ -50,15 +56,19 @@ export async function updateData(before, config, { now, mode, instructions, coll
     } catch (error) {
       after.events[i].check = { ...event.check, attemptedAt:now, datesResult:'unreadable', accreditationResult:'unreadable', error:'Official information could not be refreshed.' };
       results.push({key:event.key,city:event.city,complete:false,error:error.message});
+      if(stage !== 'sources')problems.push(`${event.city}: ${stage} failed: ${error.message}`);
     }
     console.log(`${event.key}: ${results.at(-1).complete ? 'checked official evidence' : 'needs attention'}`);
   }
   for (const pin of after.pins) pin.s = after.events.find(e=>e.key===pin.k).status;
   after.generated = now.slice(0,10);
-  after.update = { attemptedAt:now, mode, total:results.length, complete:results.filter(r=>r.complete).length };
-  await artifact('report.json',{attemptedAt:now,mode,results});
+  if(!readableEvents)problems.push('No official source could be read for any event.');
+  const warnings=results.filter(r=>!r.complete).map(r=>`${r.city}: official information could not be fully refreshed`);
+  after.update = { attemptedAt:now, mode, total:results.length, complete:results.filter(r=>r.complete).length, problems };
+  const report={attemptedAt:now,mode,results,problems,warnings};
+  await artifact('report.json',report);
   validateData(before,after);
-  return { data:after, report:{attemptedAt:now,mode,results} };
+  return { data:after, report };
 }
 
 async function main() {

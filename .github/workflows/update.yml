@@ -56,9 +56,9 @@ jobs:
           fi
       - name: Check that Shopify uses current data
         run: npm run check:publication
-      - name: Fail the run if any official check is incomplete
+      - name: Fail the run only for update processing errors
         if: success()
-        run: node -e "const r=require('./run-artifacts/report.json'); if(r.results.some(e=>!e.complete))process.exit(1)"
+        run: node -e "const r=require('./run-artifacts/report.json'); if(r.problems.length){console.error(r.problems.join('\n'));process.exit(1)}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

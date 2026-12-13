@@ -89,6 +89,8 @@ test('all events are attempted even when sources and model extraction fail; save
   const artifacts=[];
   const result=await updateData(original,config,{now,mode:'full',instructions:'test',collect:async()=>{count++;return count===2?[{url,ok:false,error:'HTTP 503'}]:pages;},extract:async()=>{extractions++;if(extractions===2)throw new Error('Model failure');return verified();},artifact:async(name)=>artifacts.push(name)});
   assert.equal(count,16);assert.equal(result.report.results.length,16);assert.equal(result.data.update.complete,14);
+  assert.equal(result.report.problems.length,1);assert.match(result.report.problems[0],/Model failure/);
+  assert.equal(result.report.warnings.length,2);
   assert.equal(result.data.events[1].name,original.events[1].name);assert.equal(result.data.events[2].name,original.events[2].name);
   assert.equal(result.data.events[1].check.accreditationResult,'unreadable');
   validateData(original,result.data);
@@ -104,6 +106,16 @@ test('HTML source extraction removes script instructions and checks redirects be
   assert.equal(bad.ok,false);assert.deepEqual(requested,[url]);
   const got=await collectSources([url],'registration',async target=>new Response(`<html><body>${text.repeat(3)}<a href="/press">Press registration</a><a href="https://evil.example/press">Press</a></body></html>`,{headers:{'content-type':'text/html'}}));
   assert.ok(got.some(p=>p.url==='https://official.example/press'));assert.ok(got.every(p=>p.url.startsWith('https://official.example/')));
+});
+
+test('unavailable individual official sources are warnings; total source failure remains an error',async()=>{
+  const config=Object.fromEntries(original.events.map(e=>[e.key,[url]]));
+  let count=0;
+  const partial=await updateData(original,config,{now,mode:'full',instructions:'test',collect:async()=>++count===1?[{url,ok:false}]:pages,extract:async()=>unreadable()});
+  assert.equal(partial.report.problems.length,0);assert.equal(partial.report.warnings.length,16);
+  const total=await updateData(original,config,{now,mode:'full',instructions:'test',collect:async()=>[{url,ok:false}]});
+  assert.match(total.report.problems[0],/No official source/);
+  assert.deepEqual(total.data.update.problems,total.report.problems);
 });
 
 async function render(data){
@@ -147,6 +159,12 @@ test('monitor detects fixed old embed and stale attempts; accepts current render
   assert.equal((await checkPublication(data,{fetcher,now})).ok,false);
   html=await readFile(new URL('../embed/shopify.liquid',import.meta.url),'utf8');
   assert.equal((await checkPublication(data,{fetcher,now})).ok,true);
+  data.events[0].check.accreditationResult='unreadable';
+  const partial=await checkPublication(data,{fetcher,now});
+  assert.equal(partial.ok,true);assert.equal(partial.problems.length,0);assert.equal(partial.warnings.length,1);
+  data.update.problems=['Model authentication failed'];
+  assert.equal((await checkPublication(data,{fetcher,now})).ok,false);
+  delete data.update.problems;
   assert.equal((await checkPublication(data,{fetcher,now:'2026-12-16T12:00:00Z'})).ok,false);
 });
 test('workflow schedules and notification permissions are present and YAML parses',async()=>{
@@ -154,6 +172,7 @@ test('workflow schedules and notification permissions are present and YAML parse
     const workflow=parse(await readFile(new URL(`../.github/workflows/${name}.yml`,import.meta.url),'utf8'));
     assert.equal(workflow.on.schedule.length,1);assert.equal(workflow.permissions.issues,'write');
     assert.ok(Object.values(workflow.jobs)[0].steps.some(s=>s.if==='always()'&&s.uses?.startsWith('actions/github-script@')));
+    assert.ok(!Object.values(workflow.jobs)[0].steps.some(s=>s.run?.includes('results.some(e=>!e.complete)')));
   }
 });
 test('failure notification creates one issue, updates it in place, and closes only after successful checks',async()=>{
@@ -165,11 +184,16 @@ test('failure notification creates one issue, updates it in place, and closes on
   try{
     process.chdir(dir);await import('node:fs/promises').then(fs=>fs.mkdir('run-artifacts'));
     process.env.JOB_STATUS='success';
-    await writeFile('run-artifacts/report.json',JSON.stringify({results:[{city:'Tokyo',complete:false}]}));
+    const summary={addHeading(){return this;},addRaw(){return this;},async write(){calls.push(['summary']);}};
+    await writeFile('run-artifacts/report.json',JSON.stringify({results:[{city:'Tokyo',complete:false}],problems:[],warnings:['Tokyo: registration unavailable']}));
+    await notify({github,context,core:{summary}});
+    assert.deepEqual(calls.map(c=>c[0]),['summary']);calls.length=0;
+    await writeFile('run-artifacts/publication.json',JSON.stringify({problems:['Shopify is loading an old renderer'],warnings:['Tokyo: registration unavailable']}));
     await notify({github,context});await notify({github,context});
-    assert.deepEqual(calls.map(c=>c[0]),['create','update']);assert.match(calls[0][1].body,/Tokyo/);
-    await writeFile('run-artifacts/report.json',JSON.stringify({results:[{city:'Tokyo',complete:true}]}));
+    assert.deepEqual(calls.map(c=>c[0]),['create','update']);assert.match(calls[0][1].body,/old renderer/);
+    await writeFile('run-artifacts/publication.json',JSON.stringify({problems:[],warnings:['Tokyo: registration unavailable']}));
     await notify({github,context});assert.equal(calls.at(-1)[1].state,'closed');
+    process.env.JOB_STATUS='failure';await notify({github,context});assert.match(calls.at(-1)[1].body,/automated workflow failed/);
   }finally{
     process.chdir(cwd);if(priorStatus===undefined)delete process.env.JOB_STATUS;else process.env.JOB_STATUS=priorStatus;
     assert.equal(resolve(dirname(dir)),resolve(tmpdir()));assert.ok(dir.includes('oinari-calendar-test-'));await rm(dir,{recursive:true});
