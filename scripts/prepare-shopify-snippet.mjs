@@ -1,0 +1,26 @@
+import { readFile,writeFile,mkdir } from 'node:fs/promises';
+import { parseHTML } from 'linkedom';
+import { execFileSync } from 'node:child_process';
+
+const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const response=await fetch('https://oinari.fashion/pages/fashion-week-calendar',{signal:AbortSignal.timeout(20000)});
+if(!response.ok)throw new Error(`Public page returned HTTP ${response.status}`);
+const {document}=parseHTML(await response.text());
+const root=document.querySelector('#fw-calendar');
+const section=root?.closest('[id^="shopify-section-"]');
+if(!section)throw new Error('Calendar section missing');
+const original=root.parentElement.innerHTML.trim();
+const oldBase='https://cdn.jsdelivr.net/gh/nari4D/fashion-week-calendar@76ca598';
+if(original.split(oldBase).length!==3)throw new Error('Unexpected calendar embed; do not replace automatically');
+const base=`https://cdn.jsdelivr.net/gh/nari4D/fashion-week-calendar@${commit}`;
+let replacement=original.replaceAll(oldBase,base);
+replacement=replacement.replace(/(<script\b[^>]*\bsrc=["'][^"']*\/calendar\.js["'][^>]*>)/,'<script>window.FW_CAL_DATA_URL="https://raw.githubusercontent.com/nari4D/fashion-week-calendar/main/data.json";</script>\n$1');
+if(!replacement.includes('window.FW_CAL_DATA_URL='))throw new Error('Live data URL not inserted');
+const originalStyles=[...parseHTML(original).document.querySelectorAll('style')].map(s=>s.textContent);
+const nextStyles=[...parseHTML(replacement).document.querySelectorAll('style')].map(s=>s.textContent);
+if(JSON.stringify(originalStyles)!==JSON.stringify(nextStyles))throw new Error('Existing CSS changed');
+await mkdir('run-artifacts/shopify-backup',{recursive:true});
+await writeFile('run-artifacts/shopify-backup/original-public-section.html',original+'\n');
+await writeFile('embed/shopify-production.liquid',replacement+'\n');
+if(await readFile('embed/shopify-production.liquid','utf8')!==replacement+'\n')throw new Error('Saved snippet differs');
+console.log(`Prepared embed/shopify-production.liquid with ${nextStyles.length} existing style blocks preserved. Shopify was not changed.`);

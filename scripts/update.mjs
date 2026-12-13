@@ -56,6 +56,7 @@ export async function updateData(before, config, { now, mode, instructions, coll
   for (const pin of after.pins) pin.s = after.events.find(e=>e.key===pin.k).status;
   after.generated = now.slice(0,10);
   after.update = { attemptedAt:now, mode, total:results.length, complete:results.filter(r=>r.complete).length };
+  await artifact('report.json',{attemptedAt:now,mode,results});
   validateData(before,after);
   return { data:after, report:{attemptedAt:now,mode,results} };
 }

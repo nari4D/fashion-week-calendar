@@ -19,6 +19,7 @@ export function applyExtraction(event, result, now) {
     next.dateJP = dateRange(d.start,d.end);
     next.sort = Number(d.start.replaceAll('-',''));
     next.kind = 'confirmed';
+    if (!next.acc) next.acc = 'Press/photographer registration could not be established from the latest official pages.';
     for (const key of ['est','ref','reason']) delete next[key];
   } else if (d.state === 'unannounced') {
     next.kind = 'estimate';

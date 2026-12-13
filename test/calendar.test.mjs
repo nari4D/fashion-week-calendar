@@ -75,6 +75,15 @@ test('an official next-dates-unannounced statement removes the previously listed
   const e=applyExtraction(original.events[0],result,now);
   assert.equal(e.kind,'estimate');assert.equal(e.status,'tbd');assert.equal(e.dateJP,undefined);assert.equal(e.dates,undefined);assert.match(e.ref,/Previously listed/);
 });
+test('confirmed dates can replace an estimate while registration remains unknown',()=>{
+  const prior=original.events.find(e=>e.kind==='estimate');
+  const result=verified();result.accreditation=unreadable().accreditation;
+  const next=applyExtraction(prior,result,now);
+  assert.equal(next.kind,'confirmed');assert.match(next.acc,/could not be established/);
+  const after=structuredClone(original);after.events=after.events.map(e=>e.key===prior.key?next:e);
+  after.pins.forEach(p=>p.s=after.events.find(e=>e.key===p.k).status);
+  validateData(original,after);
+});
 test('all events are attempted even when sources and model extraction fail; save and read back output',async()=>{
   let count=0,extractions=0;const config=Object.fromEntries(original.events.map(e=>[e.key,[url]]));
   const artifacts=[];
