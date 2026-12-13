@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-06",
+  "generated": "2026-12-13",
   "title": "世界のファッションウィークカレンダー",
   "pins": [
     {
       "k": "c0",
       "x": 441.2718181818182,
       "y": 91.43090909090893,
-      "s": "amber",
+      "s": "open",
       "lx": 447.2718181818182,
       "ly": 88.43090909090893,
       "a": "start",
@@ -96,7 +96,7 @@
       "k": "c10",
       "x": 449.3454545454546,
       "y": 122.16909090909076,
-      "s": "amber",
+      "s": "open",
       "lx": 456.3454545454546,
       "ly": 122.16909090909076,
       "a": "start",
@@ -150,9 +150,9 @@
       "name": "Copenhagen Fashion Week (AW27)",
       "city": "Copenhagen",
       "country": "Denmark",
-      "status": "amber",
+      "status": "open",
       "dateJP": "2027.2.1〜5",
-      "acc": "AW27 dates are confirmed on the official schedule page (copenhagenfashionweek.com/schedule: \"AW27 / 1 – 5 February 2027\"). The SS27 edition (2026.8.3〜7) has already taken place. The accreditation schedule-information page (copenhagenfashionweek.com/application/show-presentation-schedule-information) now lists an AW27 accreditation window: opens 2026.12.9, closes 2027.1.29. As of 2026.11.29 this window has not opened yet. Re-confirmed 2026.11.29. Contact: info@copenhagenfashionweek.com",
+      "acc": "AW27 dates are confirmed on the official schedule page (copenhagenfashionweek.com/schedule: \"AW27 / 1 – 5 February 2027\"). The SS27 edition (2026.8.3〜7) has already taken place. The accreditation schedule-information page (copenhagenfashionweek.com/application/show-presentation-schedule-information) lists the AW27 accreditation window as 2026.12.9 (open) to 2027.1.29 (close); the window is now open. Re-confirmed 2026.12.13. Contact: info@copenhagenfashionweek.com",
       "link": "https://copenhagenfashionweek.com/application",
       "ig": "https://www.instagram.com/cphfw/",
       "sort": 20270201
@@ -269,9 +269,9 @@
       "name": "Berlin Fashion Week (AW27)",
       "city": "Berlin",
       "country": "Germany",
-      "status": "amber",
+      "status": "open",
       "dateJP": "2027.1.29〜2.1",
-      "acc": "AW27 dates (2027.1.29〜2.1) confirmed via the site header and official-schedule page banner (re-confirmed 2026.11.29). The accreditation page (fashionweek.berlin/en/calendar/bfw-accreditation.html) is now titled \"Accreditation AW27\" and states \"Accreditation for Berlin Fashion Week is closed and will be opened up for the AW27 Edition in December.\" The window is expected to open in December 2026 but has not opened yet as of this check.",
+      "acc": "AW27 dates (2027.1.29〜2.1) confirmed via the site header and official-schedule page banner. The accreditation page (fashionweek.berlin/en/calendar/bfw-accreditation.html) now shows the AW27 registration form with an accreditation deadline of 2027.1.21; the window is open. Submitting does not guarantee an invitation to any show. Re-confirmed 2026.12.13.",
       "link": "https://fashionweek.berlin/en/",
       "ig": "https://www.instagram.com/berlinfashionwe/",
       "sort": 20270129
