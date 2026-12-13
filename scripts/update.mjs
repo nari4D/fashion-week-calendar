@@ -5,10 +5,11 @@ import { collectSources } from './sources.mjs';
 import { checkExtraction, makePrompt, schema } from './extraction.mjs';
 import { applyExtraction, validateData } from './calendar-data.mjs';
 
-export function extractWithClaude(prompt) {
+export function extractWithClaude(prompt, { spawnProcess = spawn } = {}) {
   return new Promise((resolve,reject) => {
-    const args = ['--bare','--no-chrome','--strict-mcp-config','--mcp-config','{"mcpServers":{}}','-p','Extract official event dates and press/photographer registration facts from stdin.','--tools','','--output-format','json','--json-schema',JSON.stringify(schema),'--max-turns','3','--no-session-persistence'];
-    const child = spawn('claude', args, { stdio: ['pipe','pipe','pipe'], shell: false });
+    // Do not use --bare: it ignores CLAUDE_CODE_OAUTH_TOKEN and requires API billing.
+    const args = ['--no-chrome','--strict-mcp-config','--mcp-config','{"mcpServers":{}}','-p','Extract official event dates and press/photographer registration facts from stdin.','--tools','','--output-format','json','--json-schema',JSON.stringify(schema),'--max-turns','3','--no-session-persistence'];
+    const child = spawnProcess('claude', args, { stdio: ['pipe','pipe','pipe'], shell: false });
     let stdout = '', stderr = '';
     const timer = setTimeout(() => { child.kill(); reject(new Error('Extraction timed out after 120 seconds')); }, 120000);
     child.stdout.on('data', chunk => { stdout += chunk; if (stdout.length > 1000000) child.kill(); });
@@ -18,9 +19,11 @@ export function extractWithClaude(prompt) {
     child.once('close', code => {
       clearTimeout(timer);
       try {
-        if (code !== 0) throw new Error(`Claude exited ${code}: ${stderr.replace(/sk-ant-\S+/g,'[redacted]')}`);
-        const response = JSON.parse(stdout);
-        if (response.is_error || !response.structured_output) throw new Error('Claude did not return a successful structured result');
+        let response;
+        try { response = JSON.parse(stdout); } catch { /* Include diagnostic text below. */ }
+        const detail = String(response?.result || response?.errors?.join?.('; ') || stderr || stdout).replace(/sk-ant-\S+/g,'[redacted]').slice(0,1800);
+        if (code !== 0) throw new Error(`Claude exited ${code}: ${detail}`);
+        if (!response || response.is_error || !response.structured_output) throw new Error(`Claude did not return a successful structured result: ${detail}`);
         resolve(response.structured_output);
       } catch (error) { reject(error); }
     });

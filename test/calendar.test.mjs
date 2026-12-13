@@ -11,6 +11,8 @@ import { updateData } from '../scripts/update.mjs';
 import { collectSources, fetchSource, sourceText } from '../scripts/sources.mjs';
 import { checkPublication, LIVE_DATA_URL } from '../scripts/check-publication.mjs';
 import notify from '../scripts/notify.cjs';
+import { EventEmitter } from 'node:events';
+import { extractWithClaude } from '../scripts/update.mjs';
 
 const original=JSON.parse(await readFile(new URL('../data.json',import.meta.url),'utf8'));
 const js=await readFile(new URL('../calendar.js',import.meta.url),'utf8');
@@ -20,6 +22,18 @@ const text='AW27 1-5 February 2027. Press registration open 9 December 2026 to 2
 const pages=[{url,finalUrl:url,ok:true,text}];
 const verified=()=>({dates:{state:'confirmed',name:'Example Fashion Week AW27',start:'2027-02-01',end:'2027-02-05',evidence:[{url,quote:'AW27 1-5 February 2027.'}]},accreditation:{state:'open',opensAt:'2026-12-09T00:00:00+01:00',closesAt:'2027-01-29T23:59:59+01:00',note:'Press registration is open.',evidence:[{url,quote:'Press registration open 9 December 2026 to 29 January 2027.'}]}});
 const unreadable=()=>({dates:{state:'unreadable',name:null,start:null,end:null,evidence:[]},accreditation:{state:'unreadable',opensAt:null,closesAt:null,note:'Official information is unreadable.',evidence:[]}});
+
+test('subscription extractor does not disable OAuth and includes redacted stdout errors',async()=>{
+  let receivedArgs;
+  const spawnProcess=(command,args)=>{
+    receivedArgs=args;
+    const child=new EventEmitter();child.stdout=new EventEmitter();child.stderr=new EventEmitter();child.stdin=new EventEmitter();child.kill=()=>{};
+    child.stdin.end=()=>queueMicrotask(()=>{child.stdout.emit('data',JSON.stringify({is_error:true,result:'Authentication failed sk-ant-example-token'}));child.emit('close',1);});
+    return child;
+  };
+  await assert.rejects(extractWithClaude('test',{spawnProcess}),/Authentication failed \[redacted\]/);
+  assert.ok(!receivedArgs.includes('--bare'));assert.ok(receivedArgs.includes('--no-chrome'));
+});
 
 test('real calendar has an official-source configuration for all 16 entries',async()=>{
   const config=JSON.parse(await readFile(new URL('../sources.json',import.meta.url),'utf8'));

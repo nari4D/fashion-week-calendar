@@ -36,6 +36,10 @@ jobs:
       - run: npm test
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code@2.1.346
+      - name: Check subscription authentication and extraction before fetching events
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: node scripts/check-extractor.mjs
       - name: Fetch official sources and extract each event separately
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
