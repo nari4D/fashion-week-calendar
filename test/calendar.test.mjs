@@ -165,12 +165,14 @@ test('monitor detects fixed old embed and stale attempts; accepts current render
   data.update.problems=['Model authentication failed'];
   assert.equal((await checkPublication(data,{fetcher,now})).ok,false);
   delete data.update.problems;
-  assert.equal((await checkPublication(data,{fetcher,now:'2026-12-16T12:00:00Z'})).ok,false);
+  assert.equal((await checkPublication(data,{fetcher,now:'2026-12-20T12:00:00Z'})).ok,true);
+  assert.equal((await checkPublication(data,{fetcher,now:'2026-12-22T12:00:00Z'})).ok,false);
 });
 test('workflow schedules and notification permissions are present and YAML parses',async()=>{
   for(const name of ['update','health']){
     const workflow=parse(await readFile(new URL(`../.github/workflows/${name}.yml`,import.meta.url),'utf8'));
     assert.equal(workflow.on.schedule.length,1);assert.equal(workflow.permissions.issues,'write');
+    if(name==='update'){assert.equal(workflow.on.schedule[0].cron,'17 22 * * 6');assert.equal(workflow.on.push,undefined);}
     assert.ok(Object.values(workflow.jobs)[0].steps.some(s=>s.if==='always()'&&s.uses?.startsWith('actions/github-script@')));
     assert.ok(!Object.values(workflow.jobs)[0].steps.some(s=>s.run?.includes('results.some(e=>!e.complete)')));
   }

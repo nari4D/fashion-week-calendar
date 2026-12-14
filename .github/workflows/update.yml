@@ -1,14 +1,7 @@
-name: Daily official calendar update
+name: Weekly official calendar update
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/update.yml'
-      - 'scripts/**'
-      - 'sources.json'
-      - 'update-prompt.md'
   schedule:
-    - cron: '17 22 * * *' # Daily 07:17 JST. Sundays also inspect schedule/news links.
+    - cron: '17 22 * * 6' # Sunday 07:17 JST (Saturday 22:17 UTC), including schedule/news links.
   workflow_dispatch:
     inputs:
       mode:
@@ -43,7 +36,7 @@ jobs:
       - name: Fetch official sources and extract each event separately
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          UPDATE_MODE: ${{ inputs.mode }}
+          UPDATE_MODE: ${{ inputs.mode || 'full' }}
         run: npm run update
       - name: Commit validated data
         run: |

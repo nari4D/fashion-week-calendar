@@ -27,7 +27,7 @@ export async function checkPublication(expected, { fetcher = fetch, now = new Da
     const served = await (await get(LIVE_DATA_URL)).json();
     if (JSON.stringify(served) !== JSON.stringify(expected)) problems.push('Served data differs from the latest repository data');
     const last = Date.parse(served.update?.attemptedAt);
-    if (!Number.isFinite(last)||last>Date.parse(now)||Date.parse(now)-last>36*3600000) problems.push('No recorded update attempt in the past 36 hours');
+    if (!Number.isFinite(last)||last>Date.parse(now)||Date.parse(now)-last>8*86400000) problems.push('No recorded update attempt in the past 8 days');
     if (served.update?.problems?.length) problems.push(...served.update.problems);
     for (const event of served.events||[]) {
       const check = event.check||{};
